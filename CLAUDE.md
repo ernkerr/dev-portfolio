@@ -93,7 +93,7 @@ First person and plain ("I'm Erin, a product designer who engineers."). Short li
 - The Fred case study (`src/app/fred/`) rebuilds pieces of Fred in Fred's own colors, and its `.fred-*` classes in globals.css belong to it only.
 - The `room-*` colors belong to the About page's room illustration (`src/app/about/Room.tsx`) only.
 - The `tank-*` colors belong to the Fun page's aquarium (`src/app/fun/aquarium/`) only.
-- The `xmas-*` colors belong to my Christmas list (`src/app/christmaslist/`) only. It's a festive one-off, not linked from the site, so it also uses rounded corners.
+- The `xmas-*` colors belong to my Christmas list (`src/app/christmaslist/`) only. It's a festive one-off, not linked from the site.
 - `src/app/archive/` holds frozen past editions of the site. Don't restyle them.
 
 ## Skill routing

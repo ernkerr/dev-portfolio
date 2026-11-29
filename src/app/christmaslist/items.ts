@@ -9,10 +9,9 @@ export type Wish = {
   brand: string;
   name: string;
   details: string[];
-  price: string;
+  price?: string; // left out, the page says to see the price in the store
   was?: string; // the regular price, when it's on sale
   url: string;
-  art: "tee" | "top";
 };
 
 export const WISHES: Wish[] = [
@@ -20,20 +19,27 @@ export const WISHES: Wish[] = [
     id: "nuudii-tee-light",
     brand: "Nuudii",
     name: "Tee System Light",
-    details: ["Color: Light", "Size: MM"],
+    details: ["Light", "Size MM"],
     price: "$54",
     url: "https://nuudiisystem.com/products/nuudii-tee-system-light?variant=39597825982522",
-    art: "tee",
   },
   {
     id: "marcella-manhattan-black",
     brand: "Marcella",
     name: "Manhattan Sleeveless Top",
-    details: ["Black", "Size: M", "S is fine if M is sold out"],
+    details: ["Black", "Size M, or S if M is sold out"],
     price: "$47.50",
     was: "$95",
     url: "https://www.marcellanyc.com/products/manhattan-sleeveless-top-black?collection=party-tops",
-    art: "top",
+  },
+  {
+    // TODO: the product's name, brand and price (a.co didn't open from
+    // where this was built)
+    id: "amazon-pick",
+    brand: "Amazon",
+    name: "My Amazon pick",
+    details: [],
+    url: "https://a.co/d/08KbaP9o",
   },
 ];
 

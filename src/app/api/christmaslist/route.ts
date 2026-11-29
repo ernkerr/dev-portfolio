@@ -5,6 +5,7 @@ import { WISH_IDS } from "@/app/christmaslist/items";
 import {
   bump,
   countOf,
+  hash,
   inBlob,
   inFolder,
   ipOf,
@@ -14,63 +15,70 @@ import {
 
 // Which gifts on my Christmas list (/christmaslist) someone has bought.
 //
-//   GET   { got: [ids] }
-//   POST  { id, got } marks one bought, or not
+//   GET   { got: [ids], mine: [ids] }: every bought gift, and the ones the
+//         asker bought
+//   POST  { id, got } marks one bought, or, for whoever bought it, not
 //
-// Anyone can mark one: it's for family and friends, no sign-in. Nothing
-// says who. A bought gift is an empty file named for it under
-// christmaslist/ in Vercel Blob (the camera's store), or a list in
-// .data/christmaslist.json while developing.
+// No sign-in: whoever marks a gift is a token their browser keeps
+// (x-gift-buyer), like the aquarium's fish owners. Once a gift is bought
+// it leaves the list for everyone else, and only its buyer can undo it.
+// Nothing says who anyone is.
+//
+// A bought gift is an empty file, "christmaslist/<id>--<buyer>", the buyer
+// a hash of their token, in Vercel Blob (the camera's store), or an entry
+// in .data/christmaslist.json while developing.
 
 export const dynamic = "force-dynamic";
 
 const PREFIX = "christmaslist/";
 const FILE = path.join(process.cwd(), ".data", "christmaslist.json");
+const NAME = /^([a-z0-9-]+)--([0-9a-f]{16})$/;
+const TOKEN = /^[\w-]{16,100}$/;
 const MARKS_PER_DAY = 60;
 const marks: DailyCounts = new Map();
 
-async function bought(): Promise<string[]> {
+type Bought = { id: string; buyer: string; url?: string };
+
+const buyerOf = (request: Request) => {
+  const token = request.headers.get("x-gift-buyer") ?? "";
+  return TOKEN.test(token) ? hash(token).toString("hex").slice(0, 16) : null;
+};
+
+async function bought(): Promise<Bought[]> {
   if (inBlob()) {
     const page = await list({ prefix: PREFIX, limit: 1000 });
-    return page.blobs
-      .map((b) => b.pathname.slice(PREFIX.length))
-      .filter((id) => WISH_IDS.has(id));
+    return page.blobs.flatMap((b) => {
+      const m = NAME.exec(b.pathname.slice(PREFIX.length));
+      return m && WISH_IDS.has(m[1]) ? [{ id: m[1], buyer: m[2], url: b.url }] : [];
+    });
   }
   if (inFolder()) {
-    const text = await readFile(FILE, "utf8").catch(() => "[]");
-    const ids = JSON.parse(text);
-    return Array.isArray(ids) ? ids.filter((id) => WISH_IDS.has(id)) : [];
+    const text = await readFile(FILE, "utf8").catch(() => "{}");
+    const map = JSON.parse(text) as Record<string, string>;
+    return Object.entries(map)
+      .filter(([id]) => WISH_IDS.has(id))
+      .map(([id, buyer]) => ({ id, buyer }));
   }
   return [];
 }
 
-async function mark(id: string, got: boolean) {
-  if (inBlob()) {
-    if (got)
-      await put(PREFIX + id, "1", {
-        access: "public",
-        contentType: "text/plain",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      });
-    else {
-      const page = await list({ prefix: PREFIX + id, limit: 10 });
-      const exact = page.blobs.filter((b) => b.pathname === PREFIX + id);
-      if (exact.length) await del(exact.map((b) => b.url));
-    }
-    return;
-  }
-  if (!inFolder()) throw new Error("No store");
-  const ids = new Set(await bought());
-  if (got) ids.add(id);
-  else ids.delete(id);
+async function saveFolder(all: Bought[]) {
   await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify([...ids]));
+  await writeFile(
+    FILE,
+    JSON.stringify(Object.fromEntries(all.map((b) => [b.id, b.buyer]))),
+  );
 }
 
-export async function GET() {
+const answer = (all: Bought[], buyer: string | null) =>
+  json({
+    got: [...new Set(all.map((b) => b.id))],
+    mine: all.filter((b) => b.buyer === buyer).map((b) => b.id),
+  });
+
+export async function GET(request: Request) {
   try {
-    return json({ got: await bought() });
+    return answer(await bought(), buyerOf(request));
   } catch {
     return json({ error: "The list didn't load." }, 502);
   }
@@ -81,6 +89,8 @@ export async function POST(request: Request) {
   const id = typeof body?.id === "string" ? body.id : "";
   if (!WISH_IDS.has(id) || typeof body?.got !== "boolean")
     return json({ error: "That isn't on the list." }, 400);
+  const buyer = buyerOf(request);
+  if (!buyer) return json({ error: "Reload the page and try again." }, 400);
 
   const ip = ipOf(request);
   if (countOf(marks, ip) >= MARKS_PER_DAY)
@@ -90,8 +100,29 @@ export async function POST(request: Request) {
   if (!inBlob() && !inFolder())
     return json({ error: "Saving isn't set up yet." }, 503);
   try {
-    await mark(id, body.got);
-    return json({ got: await bought() });
+    const all = await bought();
+    const it = all.filter((b) => b.id === id);
+    if (body.got) {
+      if (it.some((b) => b.buyer !== buyer))
+        return json({ error: "Someone already got this one." }, 409);
+      if (!it.length) {
+        if (inBlob())
+          await put(`${PREFIX}${id}--${buyer}`, "1", {
+            access: "public",
+            contentType: "text/plain",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+          });
+        else await saveFolder([...all, { id, buyer }]);
+      }
+    } else {
+      const mine = it.filter((b) => b.buyer === buyer);
+      if (!mine.length)
+        return json({ error: "Only whoever bought it can undo that." }, 403);
+      if (inBlob()) await del(mine.map((b) => b.url!));
+      else await saveFolder(all.filter((b) => !(b.id === id && b.buyer === buyer)));
+    }
+    return answer(await bought(), buyer);
   } catch {
     return json({ error: "That didn't save. Try again." }, 502);
   }

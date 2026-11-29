@@ -1,16 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Snowfall from "react-snowfall";
 import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
-// doubles up, and unmark it. On my own devices it never shows what's been
+// doubles up: it leaves the list for everyone else, and only its buyer
+// (this browser, by a token it keeps) sees it still, with Undo. On my own devices it never shows what's been
 // bought: signed in at /review, or after opening /christmaslist?erin once
 // (?erin=off undoes it). Nothing on the page mentions this.
 
 const ERIN_KEY = "christmaslist-erin";
+const BUYER_KEY = "christmaslist-buyer";
+
+// This browser's token, so it can undo what it marked
+function buyerToken() {
+  const fresh = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+  try {
+    let t = localStorage.getItem(BUYER_KEY);
+    if (!t) {
+      t = fresh();
+      localStorage.setItem(BUYER_KEY, t);
+    }
+    return t;
+  } catch {
+    return fresh(); // undo works until the page is closed
+  }
+}
 
 // A little bow over the title
 function Bow() {
@@ -39,7 +59,7 @@ function Bought() {
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-label uppercase text-xmas-berry">
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-xmas-berry" />
-      Bought
+      You got this
     </span>
   );
 }
@@ -54,6 +74,8 @@ export default function ChristmasList({
   erin: boolean;
 }) {
   const [got, setGot] = useState<Set<string>>(new Set());
+  const [mine, setMine] = useState<Set<string>>(new Set());
+  const token = useRef<string>("");
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -71,15 +93,22 @@ export default function ChristmasList({
     setSnow(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
+  const take = (d: { got?: unknown; mine?: unknown }) => {
+    if (Array.isArray(d.got)) setGot(new Set(d.got));
+    if (Array.isArray(d.mine)) setMine(new Set(d.mine));
+  };
+  const headers = () => {
+    token.current ||= buyerToken();
+    return { "x-gift-buyer": token.current };
+  };
+
   useEffect(() => {
     if (erin) return;
     let stop = false;
     const load = () =>
-      fetch("/api/christmaslist", { cache: "no-store" })
+      fetch("/api/christmaslist", { cache: "no-store", headers: headers() })
         .then((r) => r.json())
-        .then((d) => {
-          if (!stop && Array.isArray(d.got)) setGot(new Set(d.got));
-        })
+        .then((d) => !stop && take(d))
         .catch(() => {})
         .finally(() => !stop && setLoaded(true));
     load();
@@ -93,30 +122,29 @@ export default function ChristmasList({
 
   async function toggle(id: string) {
     if (busy) return;
-    const next = !got.has(id);
+    const next = !mine.has(id);
     setBusy(id);
     setProblem(null);
-    const before = got;
-    const after = new Set(got);
-    if (next) after.add(id);
-    else after.delete(id);
-    setGot(after);
     try {
       const res = await fetch("/api/christmaslist", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...headers() },
         body: JSON.stringify({ id, got: next }),
       });
       const data = await res.json().catch(() => ({}));
+      take(data); // a 409 also brings back the list as it is now
       if (!res.ok) throw new Error(data.error || "That didn't save. Try again.");
-      if (Array.isArray(data.got)) setGot(new Set(data.got));
     } catch (e) {
-      setGot(before);
       setProblem(e instanceof Error ? e.message : "That didn't save. Try again.");
     } finally {
       setBusy(null);
     }
   }
+
+  // Others' gifts leave the list once bought; mine stay, so I can undo
+  const shown = erin
+    ? wishes
+    : wishes.filter((w) => !got.has(w.id) || mine.has(w.id));
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-snow font-sans text-site-ink">
@@ -152,9 +180,16 @@ export default function ChristmasList({
             </p>
           )}
 
+          {!erin && loaded && shown.length === 0 && (
+            <p className="border border-site-line bg-site-paper px-5 py-6 text-center text-body text-site-ink/80">
+              Everything&apos;s taken care of. Going off script is always
+              welcome.
+            </p>
+          )}
+
           <ul className="flex flex-col gap-4">
-            {wishes.map((w) => {
-              const isGot = !erin && got.has(w.id);
+            {(erin || loaded ? shown : []).map((w) => {
+              const isGot = !erin && mine.has(w.id);
               const rows: [string, string][] = w.details;
               return (
                 <li
@@ -235,7 +270,7 @@ export default function ChristmasList({
                         aria-pressed={isGot}
                         className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-berry text-xmas-berry hover:bg-xmas-berry/5" : "border-site-line text-site-ink hover:border-xmas-berry hover:text-xmas-berry"}`}
                       >
-                        {isGot ? "Undo, I didn't buy it" : "I bought this"}
+                        {isGot ? "Undo" : "I bought this"}
                       </button>
                     )}
                   </div>

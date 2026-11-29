@@ -57,6 +57,14 @@ export default {
           bubble: "#F2FBFD",
           rim: "#1E1D1B", // the tank's black frame
         },
+        // My Christmas list (src/app/christmaslist): a faint snowy page for
+        // the gift cards to sit on, berry, and the falling snow.
+        // Not part of the site palette.
+        xmas: {
+          snow: "#F2F5F8", // the page behind the cards
+          berry: "#B8303B", // the bow and bought gifts
+          flake: "#D3DCE5", // falling snow (also in ChristmasList.tsx, for Snowfall)
+        },
         // The room illustration on About (src/app/about/Room.tsx), picked
         // from a photo of my old bedroom. Not part of the site palette.
         room: {

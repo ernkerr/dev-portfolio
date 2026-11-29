@@ -8,7 +8,7 @@ export type Wish = {
   id: string;
   brand: string;
   name: string;
-  details: string[];
+  details: [string, string][]; // rows like ["Size", "MM"]
   price?: string; // left out, the page says to see the price in the store
   was?: string; // the regular price, when it's on sale
   url: string;
@@ -19,7 +19,10 @@ export const WISHES: Wish[] = [
     id: "nuudii-tee-light",
     brand: "Nuudii",
     name: "Tee System Light",
-    details: ["Light", "Size MM"],
+    details: [
+      ["Color", "Light"],
+      ["Size", "MM"],
+    ],
     price: "$54",
     url: "https://nuudiisystem.com/products/nuudii-tee-system-light?variant=39597825982522",
   },
@@ -27,7 +30,10 @@ export const WISHES: Wish[] = [
     id: "marcella-manhattan-black",
     brand: "Marcella",
     name: "Manhattan Sleeveless Top",
-    details: ["Black", "Size M, or S if M is sold out"],
+    details: [
+      ["Color", "Black"],
+      ["Size", "M, or S if M is sold out"],
+    ],
     price: "$47.50",
     was: "$95",
     url: "https://www.marcellanyc.com/products/manhattan-sleeveless-top-black?collection=party-tops",

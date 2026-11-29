@@ -1,0 +1,40 @@
+// What's on my Christmas list (/christmaslist). Prices are what each store
+// showed on CHECKED; update them both when you check again. Each id is also
+// the name of the file that marks it bought (src/app/api/christmaslist).
+
+export const CHECKED = "Nov 28, 2026";
+
+export type Wish = {
+  id: string;
+  brand: string;
+  name: string;
+  details: string[];
+  price: string;
+  was?: string; // the regular price, when it's on sale
+  url: string;
+  art: "tee" | "top";
+};
+
+export const WISHES: Wish[] = [
+  {
+    id: "nuudii-tee-light",
+    brand: "Nuudii",
+    name: "Tee System Light",
+    details: ["Color: Light", "Size: MM"],
+    price: "$54",
+    url: "https://nuudiisystem.com/products/nuudii-tee-system-light?variant=39597825982522",
+    art: "tee",
+  },
+  {
+    id: "marcella-manhattan-black",
+    brand: "Marcella",
+    name: "Manhattan Sleeveless Top",
+    details: ["Black", "Size: M", "S is fine if M is sold out"],
+    price: "$47.50",
+    was: "$95",
+    url: "https://www.marcellanyc.com/products/manhattan-sleeveless-top-black?collection=party-tops",
+    art: "top",
+  },
+];
+
+export const WISH_IDS = new Set(WISHES.map((w) => w.id));

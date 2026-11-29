@@ -57,6 +57,19 @@ export default {
           bubble: "#F2FBFD",
           rim: "#1E1D1B", // the tank's black frame
         },
+        // My Christmas list (src/app/christmaslist): pine, berry and gold
+        // on snow. Not part of the site palette.
+        xmas: {
+          snow: "#F3F6F2", // the page
+          card: "#FFFFFF", // the tags and notes on it
+          frost: "#E3ECE6", // the tags' art panels
+          pine: "#1F5A41",
+          "pine-dark": "#17462F", // pine buttons on hover
+          berry: "#B8303B",
+          gold: "#C99A3B",
+          ribbon: "#F6EBD3", // chips
+          flake: "#C9D9CF", // falling snow (also in ChristmasList.tsx, for Snowfall)
+        },
         // The room illustration on About (src/app/about/Room.tsx), picked
         // from a photo of my old bedroom. Not part of the site palette.
         room: {

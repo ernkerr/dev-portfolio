@@ -6,8 +6,9 @@ import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
-// doubles up, and unmark it. On my own devices (signed in at /review, or
-// after tapping "I'm Erin") it never shows what's been bought.
+// doubles up, and unmark it. On my own devices it never shows what's been
+// bought: signed in at /review, or after opening /christmaslist?erin once
+// (?erin=off undoes it). Nothing on the page mentions this.
 
 const ERIN_KEY = "christmaslist-erin";
 
@@ -34,16 +35,11 @@ function Bow() {
   );
 }
 
-function Status({ got }: { got: boolean }) {
+function Bought() {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 font-mono text-label uppercase ${got ? "text-xmas-berry" : "text-site-muted"}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${got ? "bg-xmas-berry" : "bg-xmas-pine"}`}
-      />
-      {got ? "Bought" : "Still needed"}
+    <span className="inline-flex items-center gap-1.5 font-mono text-label uppercase text-xmas-berry">
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-xmas-berry" />
+      Bought
     </span>
   );
 }
@@ -64,10 +60,12 @@ export default function ChristmasList({
   const [erinHere, setErinHere] = useState(false);
   const [snow, setSnow] = useState(false);
   const erin = signedInAsErin || erinHere;
-  const needed = wishes.filter((w) => !got.has(w.id)).length;
 
   useEffect(() => {
     try {
+      const ask = new URLSearchParams(location.search).get("erin");
+      if (ask === "off") localStorage.removeItem(ERIN_KEY);
+      else if (ask !== null) localStorage.setItem(ERIN_KEY, "1");
       setErinHere(localStorage.getItem(ERIN_KEY) === "1");
     } catch {}
     setSnow(!matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -120,14 +118,6 @@ export default function ChristmasList({
     }
   }
 
-  function setErin(on: boolean) {
-    try {
-      if (on) localStorage.setItem(ERIN_KEY, "1");
-      else localStorage.removeItem(ERIN_KEY);
-    } catch {}
-    setErinHere(on);
-  }
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-snow font-sans text-site-ink">
       {snow && (
@@ -151,38 +141,11 @@ export default function ChristmasList({
             Erin&apos;s wish list
           </h1>
           <p className="text-lead-sm text-site-ink/80 md:text-lead">
-            Tap a gift to see it in the store. If you buy one, mark it so
-            nobody doubles up.
+            No pressure. Anything close is perfect, and so is going off script.
           </p>
         </header>
 
-        <p className="border border-site-line bg-site-paper px-5 py-4 text-body text-site-ink/80">
-          <span className="font-medium text-site-ink">No pressure.</span>{" "}
-          Anything close to these is perfect, and so is going off script. You
-          don&apos;t have to get anything here.
-        </p>
-
         <div className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-mono text-label uppercase text-site-muted">
-              The list
-            </h2>
-            {!erin && loaded && (
-              <p className="text-body-sm text-site-muted" aria-live="polite">
-                {needed === 0
-                  ? "Everything's been bought"
-                  : `${needed} of ${wishes.length} still needed`}
-              </p>
-            )}
-          </div>
-
-          {erin && (
-            <p className="text-body-sm text-site-muted">
-              <span className="font-medium text-site-ink">Hi Erin.</span>{" "}
-              Surprise mode is on, so you won&apos;t see what&apos;s been
-              bought.
-            </p>
-          )}
           {problem && (
             <p role="alert" className="text-body-sm text-xmas-berry">
               {problem}
@@ -202,7 +165,7 @@ export default function ChristmasList({
                     <span className="font-mono text-label uppercase text-site-muted">
                       {w.brand}
                     </span>
-                    {!erin && <Status got={isGot} />}
+                    {isGot && <Bought />}
                   </div>
 
                   <div className={`flex flex-col gap-4 ${isGot ? "opacity-50" : ""}`}>
@@ -282,19 +245,9 @@ export default function ChristmasList({
           </ul>
         </div>
 
-        <footer className="flex flex-col items-center gap-2 text-center text-caption text-site-muted">
-          <p>Prices checked {checked}. They may have changed.</p>
-          <button
-            type="button"
-            onClick={() => setErin(!erinHere)}
-            hidden={signedInAsErin}
-            className={`underline decoration-site-line underline-offset-4 hover:text-xmas-berry ${focusRing}`}
-          >
-            {erinHere
-              ? "Not Erin? Show what's been bought"
-              : "I'm Erin: hide what's been bought"}
-          </button>
-        </footer>
+        <p className="text-center text-caption text-site-muted">
+          Prices as of {checked}.
+        </p>
       </main>
     </div>
   );

@@ -2,7 +2,7 @@
 // showed on CHECKED; update them both when you check again. Each id is also
 // the name of the file that marks it bought (src/app/api/christmaslist).
 
-export const CHECKED = "Nov 28, 2026";
+export const CHECKED = "Nov 28";
 
 export type Wish = {
   id: string;
@@ -37,6 +37,14 @@ export const WISHES: Wish[] = [
     price: "$47.50",
     was: "$95",
     url: "https://www.marcellanyc.com/products/manhattan-sleeveless-top-black?collection=party-tops",
+  },
+  {
+    id: "physical-phones-rotary",
+    brand: "Physical Phones",
+    name: "The Rotary",
+    details: [],
+    price: "$119",
+    url: "https://physicalphones.com/products/the-rotary?variant=54262356672815",
   },
   {
     // TODO: the product's name, brand and price (a.co didn't open from

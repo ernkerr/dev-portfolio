@@ -58,7 +58,10 @@ function Bow() {
 function Bought() {
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-label uppercase text-xmas-berry">
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-xmas-berry" />
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 rounded-full bg-xmas-berry"
+      />
       You got this
     </span>
   );
@@ -133,9 +136,12 @@ export default function ChristmasList({
       });
       const data = await res.json().catch(() => ({}));
       take(data); // a 409 also brings back the list as it is now
-      if (!res.ok) throw new Error(data.error || "That didn't save. Try again.");
+      if (!res.ok)
+        throw new Error(data.error || "That didn't save. Try again.");
     } catch (e) {
-      setProblem(e instanceof Error ? e.message : "That didn't save. Try again.");
+      setProblem(
+        e instanceof Error ? e.message : "That didn't save. Try again.",
+      );
     } finally {
       setBusy(null);
     }
@@ -145,6 +151,108 @@ export default function ChristmasList({
   const shown = erin
     ? wishes
     : wishes.filter((w) => !got.has(w.id) || mine.has(w.id));
+
+  const card = (w: Wish) => {
+    const isGot = !erin && mine.has(w.id);
+    return (
+      <li
+        key={w.id}
+        className="flex flex-col gap-5 border border-site-line bg-site-paper p-5 transition-colors hover:border-site-muted/50 motion-reduce:transition-none sm:p-6"
+      >
+        {(w.brand || isGot) && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="font-mono text-label uppercase text-site-muted">
+              {w.brand}
+            </span>
+            {isGot && <Bought />}
+          </div>
+        )}
+
+        <div className={`flex flex-col gap-4 ${isGot ? "opacity-50" : ""}`}>
+          <h3
+            className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-berry decoration-2" : ""}`}
+          >
+            {w.url ? (
+              <a
+                href={w.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`transition-colors hover:text-xmas-berry ${focusRing}`}
+              >
+                {w.name}
+              </a>
+            ) : (
+              w.name
+            )}
+          </h3>
+
+          {w.details.length > 0 && (
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-body-sm">
+              {w.details.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-site-muted">{k}</dt>
+                  <dd className="text-site-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {w.price ? (
+            <p className="flex flex-wrap items-baseline gap-2 tabular-nums">
+              <span className="text-lead-sm font-medium text-site-ink">
+                {w.price}
+              </span>
+              {w.was && (
+                <>
+                  <span className="text-body-sm text-site-muted line-through">
+                    {w.was}
+                  </span>
+                  <span className="font-mono text-label uppercase text-xmas-berry">
+                    Sale
+                  </span>
+                </>
+              )}
+            </p>
+          ) : (
+            w.url &&
+            w.brand && (
+              <p className="text-body-sm text-site-muted">
+                See the price on {w.brand}
+              </p>
+            )
+          )}
+        </div>
+
+        {(w.url || !erin) && (
+          <div
+            className={`grid grid-cols-1 gap-2 ${w.url && !erin ? "sm:grid-cols-2" : ""}`}
+          >
+            {w.url && (
+              <a
+                href={w.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex h-11 items-center justify-center gap-2 text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-line text-site-ink hover:border-site-muted" : "bg-site-ink text-site-paper hover:bg-site-ink/85"}`}
+              >
+                View in store <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {!erin && (
+              <button
+                type="button"
+                onClick={() => toggle(w.id)}
+                disabled={!loaded || busy === w.id}
+                aria-pressed={isGot}
+                className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-berry text-xmas-berry hover:bg-xmas-berry/5" : "border-site-line text-site-ink hover:border-xmas-berry hover:text-xmas-berry"}`}
+              >
+                {isGot ? "Undo" : "I bought this"}
+              </button>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-snow font-sans text-site-ink">
@@ -187,97 +295,22 @@ export default function ChristmasList({
             </p>
           )}
 
-          <ul className="flex flex-col gap-4">
-            {(erin || loaded ? shown : []).map((w) => {
-              const isGot = !erin && mine.has(w.id);
-              const rows: [string, string][] = w.details;
-              return (
-                <li
-                  key={w.id}
-                  className={`flex flex-col gap-5 border bg-site-paper p-5 transition-colors motion-reduce:transition-none sm:p-6 ${isGot ? "border-site-line" : "border-site-line hover:border-site-muted/50"}`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-label uppercase text-site-muted">
-                      {w.brand}
-                    </span>
-                    {isGot && <Bought />}
-                  </div>
+          {(erin || loaded) && (
+            <ul className="flex flex-col gap-4">
+              {shown.filter((w) => !w.idea).map(card)}
+            </ul>
+          )}
 
-                  <div className={`flex flex-col gap-4 ${isGot ? "opacity-50" : ""}`}>
-                    <h3
-                      className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-berry decoration-2" : ""}`}
-                    >
-                      <a
-                        href={w.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`transition-colors hover:text-xmas-berry ${focusRing}`}
-                      >
-                        {w.name}
-                      </a>
-                    </h3>
-
-                    {rows.length > 0 && (
-                      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-body-sm">
-                        {rows.map(([k, v]) => (
-                          <div key={k} className="contents">
-                            <dt className="text-site-muted">{k}</dt>
-                            <dd className="text-site-ink">{v}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-
-                    <p className="flex flex-wrap items-baseline gap-2 tabular-nums">
-                      {w.price ? (
-                        <>
-                          <span className="text-lead-sm font-medium text-site-ink">
-                            {w.price}
-                          </span>
-                          {w.was && (
-                            <>
-                              <span className="text-body-sm text-site-muted line-through">
-                                {w.was}
-                              </span>
-                              <span className="font-mono text-label uppercase text-xmas-berry">
-                                Sale
-                              </span>
-                            </>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-body-sm text-site-muted">
-                          See the price on {w.brand}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <a
-                      href={w.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`flex h-11 items-center justify-center gap-2 text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-line text-site-ink hover:border-site-muted" : "bg-site-ink text-site-paper hover:bg-site-ink/85"}`}
-                    >
-                      View in store <span aria-hidden="true">↗</span>
-                    </a>
-                    {!erin && (
-                      <button
-                        type="button"
-                        onClick={() => toggle(w.id)}
-                        disabled={!loaded || busy === w.id}
-                        aria-pressed={isGot}
-                        className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-berry text-xmas-berry hover:bg-xmas-berry/5" : "border-site-line text-site-ink hover:border-xmas-berry hover:text-xmas-berry"}`}
-                      >
-                        {isGot ? "Undo" : "I bought this"}
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {(erin || loaded) && shown.some((w) => w.idea) && (
+            <>
+              <h2 className="mt-6 font-mono text-label uppercase text-site-muted">
+                A few ideas
+              </h2>
+              <ul className="flex flex-col gap-4">
+                {shown.filter((w) => w.idea).map(card)}
+              </ul>
+            </>
+          )}
         </div>
 
         <p className="text-center text-caption text-site-muted">

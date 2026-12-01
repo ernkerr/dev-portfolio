@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ErinLLM from "./erinllm/ErinLLM";
 import { focusRing } from "./links";
-import ResumeButton from "./ResumeButton";
 
 // About carries the room illustration (about 200 KB), so instead of
 // preloading it on every page, it preloads when someone points at the link.
@@ -63,8 +62,7 @@ export default function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-6 justify-self-end">
-          <ResumeButton className="hidden md:inline-flex" />
+        <div className="justify-self-end">
           <ErinLLM />
         </div>
       </div>

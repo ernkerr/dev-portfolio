@@ -145,8 +145,9 @@ export default async function Home({
         <section className="grid gap-10 pb-12 pt-16 md:pt-28 lg:grid-cols-2 lg:gap-6 lg:pt-40">
           <div>
             <HeroHeadline />
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-10">
-              <ResumeButton />
+            {/* Phones only: from md, Resume sits in the header by erinLLM. */}
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 md:hidden">
+              <ResumeButton className="inline-flex border border-site-line px-4 py-2 font-mono text-label uppercase" />
               <a
                 href={`mailto:${EMAIL}`}
                 className={`${mono} inline-block text-[13px] uppercase tracking-[0.04em] text-site-blue underline-offset-4 hover:underline md:hidden ${focusRing}`}

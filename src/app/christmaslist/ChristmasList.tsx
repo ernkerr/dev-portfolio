@@ -69,11 +69,9 @@ function Bought() {
 
 export default function ChristmasList({
   wishes,
-  checked,
   erin: signedInAsErin,
 }: {
   wishes: Wish[];
-  checked: string;
   erin: boolean;
 }) {
   const [got, setGot] = useState<Set<string>>(new Set());
@@ -168,7 +166,7 @@ export default function ChristmasList({
           </div>
         )}
 
-        <div className={`flex flex-col gap-4 ${isGot ? "opacity-50" : ""}`}>
+        <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
           <h3
             className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-berry decoration-2" : ""}`}
           >
@@ -187,39 +185,14 @@ export default function ChristmasList({
           </h3>
 
           {w.details.length > 0 && (
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-body-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-caption text-site-muted">
               {w.details.map(([k, v]) => (
                 <div key={k} className="contents">
-                  <dt className="text-site-muted">{k}</dt>
-                  <dd className="text-site-ink">{v}</dd>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
                 </div>
               ))}
             </dl>
-          )}
-
-          {w.price ? (
-            <p className="flex flex-wrap items-baseline gap-2 tabular-nums">
-              <span className="text-lead-sm font-medium text-site-ink">
-                {w.price}
-              </span>
-              {w.was && (
-                <>
-                  <span className="text-body-sm text-site-muted line-through">
-                    {w.was}
-                  </span>
-                  <span className="font-mono text-label uppercase text-xmas-berry">
-                    Sale
-                  </span>
-                </>
-              )}
-            </p>
-          ) : (
-            w.url &&
-            w.brand && (
-              <p className="text-body-sm text-site-muted">
-                See the price on {w.brand}
-              </p>
-            )
           )}
         </div>
 
@@ -232,9 +205,9 @@ export default function ChristmasList({
                 href={w.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex h-11 items-center justify-center gap-2 text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-line text-site-ink hover:border-site-muted" : "bg-site-ink text-site-paper hover:bg-site-ink/85"}`}
+                className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-line text-site-ink hover:border-site-muted" : "bg-site-ink text-site-paper hover:bg-site-ink/85"}`}
               >
-                View in store <span aria-hidden="true">↗</span>
+                View in store
               </a>
             )}
             {!erin && (
@@ -312,10 +285,6 @@ export default function ChristmasList({
             </>
           )}
         </div>
-
-        <p className="text-center text-caption text-site-muted">
-          Prices as of {checked}.
-        </p>
       </main>
     </div>
   );

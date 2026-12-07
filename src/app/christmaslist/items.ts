@@ -56,6 +56,14 @@ export const WISHES: Wish[] = [
     url: "https://www.etsy.com/listing/4492116301/on-air-sign-lamp-on-air-light-box",
   },
   {
+    // TODO: the price (resparked.com didn't open from where this was built)
+    id: "resparked-customizer",
+    brand: "Resparked",
+    name: "Customizer Engraving Pen",
+    details: [],
+    url: "https://resparked.com/products/customizer-gift",
+  },
+  {
     // TODO: the product's name, brand and price (a.co didn't open from
     // where this was built)
     id: "amazon-pick",

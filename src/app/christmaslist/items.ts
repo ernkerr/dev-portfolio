@@ -23,6 +23,13 @@ export const WISHES: Wish[] = [
     url: "https://www.marcellanyc.com/products/manhattan-sleeveless-top-black?collection=party-tops",
   },
   {
+    id: "marcella-parker-top",
+    brand: "Marcella",
+    name: "Parker Top",
+    details: [],
+    url: "https://www.marcellanyc.com/products/parker-top?collection=party-tops",
+  },
+  {
     id: "physical-phones-rotary",
     brand: "Physical Phones",
     name: "The Rotary",

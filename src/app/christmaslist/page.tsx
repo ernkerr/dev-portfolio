@@ -10,6 +10,23 @@ export const metadata: Metadata = {
   description: "What I'd love for Christmas, with links to each gift.",
   alternates: { canonical: "/christmaslist" },
   robots: { index: false, follow: false },
+  // The link preview: opengraph-image.png and twitter-image.png here, the
+  // town at night with the title
+  openGraph: {
+    title: "Erin's wish list",
+    description:
+      "No pressure. Anything close is perfect, and so is going off script.",
+    url: "https://erinkerr.me/christmaslist",
+    siteName: "Erin Kerr",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Erin's wish list",
+    description:
+      "No pressure. Anything close is perfect, and so is going off script.",
+  },
 };
 
 export const dynamic = "force-dynamic";

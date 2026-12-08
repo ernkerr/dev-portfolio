@@ -317,7 +317,7 @@ export default function ChristmasList({
         <header className="relative flex flex-col gap-3 text-center">
           <Stars spots={SKY_STARS} />
           <p className="font-mono text-label uppercase text-xmas-gold">
-            Christmas 2026
+            Christmas
           </p>
           <h1 className="text-balance font-serif text-display-sm text-xmas-cream md:text-display">
             Erin&apos;s wish list

@@ -33,15 +33,42 @@ function buyerToken() {
   }
 }
 
-// Little stars scattered down the page, around the cards
+// Little stars in the buildings' colors, scattered all down the page. They
+// sit behind the cards, peeking out around them.
 const PAGE_STARS = [
-  { top: "18%", left: "5%", c: "fill-xmas-red", s: "h-4 w-4" },
-  { top: "27%", left: "90%", c: "fill-xmas-gold", s: "h-5 w-5" },
-  { top: "41%", left: "4.5%", c: "fill-xmas-green", s: "h-3 w-3" },
-  { top: "53%", left: "91%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "66%", left: "5%", c: "fill-xmas-gold", s: "h-4 w-4" },
-  { top: "78%", left: "90.5%", c: "fill-xmas-green", s: "h-4 w-4" },
-  { top: "90%", left: "5.5%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "1.2%", left: "14%", c: "fill-xmas-red", s: "h-4 w-4" },
+  { top: "2.4%", left: "78%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "4.6%", left: "9%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "3.4%", left: "90%", c: "fill-xmas-gold", s: "h-4 w-4" },
+  { top: "0.8%", left: "52%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "7.8%", left: "12%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "8.4%", left: "84%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "11.0%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "14.4%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "17.8%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "21.2%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "24.6%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "28.0%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "31.4%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "34.8%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "38.2%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "41.6%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "45.0%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "48.4%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "51.8%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "55.2%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "58.6%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "62.0%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "65.4%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "68.8%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "72.2%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "75.6%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "79.0%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "82.4%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "85.8%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "89.2%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
+  { top: "92.6%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
+  { top: "96.0%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
 ];
 
 function Stars() {
@@ -247,6 +274,7 @@ export default function ChristmasList({
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-night font-sans text-site-ink">
       <LaceDefs />
       <PageLace />
+      <Stars />
       {snow && (
         <Snowfall
           color="#FFF7E8" // xmas-cream
@@ -259,7 +287,6 @@ export default function ChristmasList({
       )}
 
       <main className="relative z-10 mx-auto flex max-w-measure flex-col gap-8 px-gutter pb-16 pt-14 md:pt-20">
-        <Stars />
         <header className="relative flex flex-col gap-3 text-center">
           <p className="font-mono text-label uppercase text-xmas-gold">
             Christmas 2026

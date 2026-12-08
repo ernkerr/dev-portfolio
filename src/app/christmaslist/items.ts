@@ -44,11 +44,9 @@ export const WISHES: Wish[] = [
     url: "https://resparked.com/products/customizer-gift",
   },
   {
-    // TODO: the product's name and brand (a.co didn't open from where
-    // this was built)
     id: "amazon-pick",
     brand: "Amazon",
-    name: "My Amazon pick",
+    name: "Gel pens",
     details: [],
     url: "https://a.co/d/08KbaP9o",
   },

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Snowfall from "react-snowfall";
 import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
-import Town, { LaceDefs, PageLace } from "./Town";
+import Town, { LaceDefs, PageLace, wobbler } from "./Town";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
 // doubles up: it leaves the list for everyone else, and only its buyer
@@ -33,63 +33,90 @@ function buyerToken() {
   }
 }
 
-// Little stars in the buildings' colors, scattered all down the page. They
-// sit behind the cards, peeking out around them.
-const PAGE_STARS = [
-  { top: "1.2%", left: "14%", c: "fill-xmas-red", s: "h-4 w-4" },
-  { top: "2.4%", left: "78%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "4.6%", left: "9%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "3.4%", left: "90%", c: "fill-xmas-gold", s: "h-4 w-4" },
-  { top: "0.8%", left: "52%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "7.8%", left: "12%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "8.4%", left: "84%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "11.0%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "14.4%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "17.8%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "21.2%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "24.6%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "28.0%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "31.4%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "34.8%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "38.2%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "41.6%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "45.0%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "48.4%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "51.8%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "55.2%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "58.6%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "62.0%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "65.4%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "68.8%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "72.2%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "75.6%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "79.0%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "82.4%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "85.8%", left: "3.6%", c: "fill-xmas-pink", s: "h-3 w-3" },
-  { top: "89.2%", left: "93.4%", c: "fill-xmas-orange", s: "h-3 w-3" },
-  { top: "92.6%", left: "3.6%", c: "fill-xmas-gold", s: "h-3 w-3" },
-  { top: "96.0%", left: "93.4%", c: "fill-xmas-red", s: "h-3 w-3" },
+// Little stars in the buildings' colors. A few float in the sky around the
+// title; the rest are scattered around each card, some lying on top of a
+// corner or edge and some peeking out from behind it, every one a
+// different size and angle. Seeded, so they land in the same places on
+// the server and in the browser.
+const STAR_COLORS = [
+  "fill-xmas-red",
+  "fill-xmas-pink",
+  "fill-xmas-orange",
+  "fill-xmas-gold",
 ];
+const STAR_SIZES = ["h-3 w-3", "h-4 w-4", "h-5 w-5", "h-6 w-6", "h-7 w-7"];
 
-function Stars() {
+type StarSpot = {
+  top: string;
+  left: string;
+  turn: number;
+  c: string;
+  s: string;
+  front: boolean;
+};
+
+function scatter(seed: number, count: number, around: boolean): StarSpot[] {
+  const r = wobbler(seed);
+  const pick = <T,>(list: T[]) =>
+    list[Math.min(list.length - 1, Math.floor(((r(1) + 1) / 2) * list.length))];
+  return Array.from({ length: count }, (_, k) => {
+    let top: number;
+    let left: number;
+    if (around) {
+      // Each card gets a top corner, the opposite bottom corner and a spot
+      // along the top (lying on it), and one on each side and along the
+      // bottom (tucked behind), all nudged at random
+      const flip = seed % 2 === 0;
+      const spots: [number, number][] = [
+        [0, flip ? 3 : 97],
+        [100, flip ? 94 : 6],
+        [0, 45 + r(25)],
+        [30 + r(15), flip ? 100 : 0],
+        [65 + r(15), flip ? 0 : 100],
+        [100, 40 + r(20)],
+      ];
+      [top, left] = spots[k % spots.length];
+      top += r(3);
+      left += r(3);
+    } else {
+      // beside the title, not over it
+      top = 22 + r(22);
+      const side = r(1) > 0;
+      left = side ? 96 + r(4) : 4 + r(4);
+    }
+    return {
+      top: `${Math.round(top * 10) / 10}%`,
+      left: `${Math.round(left * 10) / 10}%`,
+      turn: Math.round(r(30)),
+      c: STAR_COLORS[(k + Math.floor((r(1) + 1) * 2)) % STAR_COLORS.length],
+      s: pick(STAR_SIZES),
+      front: around && k < 3,
+    };
+  });
+}
+
+const STAR_PATH =
+  "M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 20.9l1.6-7L2 9.2l7.1-.6Z";
+
+function Stars({ spots }: { spots: StarSpot[] }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {PAGE_STARS.map((p) => (
+    <>
+      {spots.map((p) => (
         <svg
-          key={p.top}
+          key={`${p.top}-${p.left}`}
+          aria-hidden="true"
           viewBox="0 0 24 24"
-          className={`absolute ${p.s}`}
-          style={{ top: p.top, left: p.left }}
+          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 ${p.s} ${p.front ? "z-20" : "z-0"}`}
+          style={{ top: p.top, left: p.left, rotate: `${p.turn}deg` }}
         >
-          <path
-            className={p.c}
-            d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 20.9l1.6-7L2 9.2l7.1-.6Z"
-          />
+          <path className={p.c} d={STAR_PATH} />
         </svg>
       ))}
-    </div>
+    </>
   );
 }
+
+const SKY_STARS = scatter(7, 9, false).map((p) => ({ ...p, front: false }));
 
 function Bought() {
   return (
@@ -197,8 +224,9 @@ export default function ChristmasList({
   const card = (w: Wish, i: number) => {
     const isGot = !erin && mine.has(w.id);
     return (
-      <li key={w.id}>
-        <div className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
+      <li key={w.id} className="relative">
+        <Stars spots={scatter(w.id.length * 131 + i * 17 + i, 6, true)} />
+        <div className="relative z-10 flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
           {(w.brand || isGot) && (
             <div className="flex items-center justify-between gap-4">
               <span className="font-mono text-label uppercase text-site-muted">
@@ -274,7 +302,6 @@ export default function ChristmasList({
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-night font-sans text-site-ink">
       <LaceDefs />
       <PageLace />
-      <Stars />
       {snow && (
         <Snowfall
           color="#FFF7E8" // xmas-cream
@@ -288,6 +315,7 @@ export default function ChristmasList({
 
       <main className="relative z-10 mx-auto flex max-w-measure flex-col gap-8 px-gutter pb-16 pt-14 md:pt-20">
         <header className="relative flex flex-col gap-3 text-center">
+          <Stars spots={SKY_STARS} />
           <p className="font-mono text-label uppercase text-xmas-gold">
             Christmas 2026
           </p>

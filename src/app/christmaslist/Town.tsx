@@ -60,7 +60,7 @@ const BUILDINGS: Building[] = [
 ];
 
 // The same wobbles on the server and in the browser, every time
-function wobbler(seed: number) {
+export function wobbler(seed: number) {
   let t = seed;
   return (amount: number) => {
     t = (t + 0x6d2b79f5) | 0;

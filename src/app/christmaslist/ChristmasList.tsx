@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Snowfall from "react-snowfall";
 import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
-import Town, { LaceDefs, LaceFrame } from "./Town";
+import Town, { LaceDefs, PageLace } from "./Town";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
 // doubles up: it leaves the list for everyone else, and only its buyer
@@ -35,13 +35,13 @@ function buyerToken() {
 
 // Little stars scattered down the page, around the cards
 const PAGE_STARS = [
-  { top: "18%", left: "3%", c: "fill-xmas-red", s: "h-4 w-4" },
-  { top: "27%", left: "93%", c: "fill-xmas-gold", s: "h-5 w-5" },
-  { top: "41%", left: "1%", c: "fill-xmas-green", s: "h-3 w-3" },
-  { top: "53%", left: "95%", c: "fill-xmas-red", s: "h-3 w-3" },
-  { top: "66%", left: "2%", c: "fill-xmas-gold", s: "h-4 w-4" },
-  { top: "78%", left: "94%", c: "fill-xmas-green", s: "h-4 w-4" },
-  { top: "90%", left: "4%", c: "fill-xmas-pink", s: "h-3 w-3" },
+  { top: "18%", left: "5%", c: "fill-xmas-red", s: "h-4 w-4" },
+  { top: "27%", left: "90%", c: "fill-xmas-gold", s: "h-5 w-5" },
+  { top: "41%", left: "4.5%", c: "fill-xmas-green", s: "h-3 w-3" },
+  { top: "53%", left: "91%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "66%", left: "5%", c: "fill-xmas-gold", s: "h-4 w-4" },
+  { top: "78%", left: "90.5%", c: "fill-xmas-green", s: "h-4 w-4" },
+  { top: "90%", left: "5.5%", c: "fill-xmas-pink", s: "h-3 w-3" },
 ];
 
 function Stars() {
@@ -171,82 +171,82 @@ export default function ChristmasList({
     const isGot = !erin && mine.has(w.id);
     return (
       <li key={w.id}>
-        <LaceFrame>
-          <div className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
-            {(w.brand || isGot) && (
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-mono text-label uppercase text-site-muted">
-                  {w.brand}
-                </span>
-                {isGot && <Bought />}
-              </div>
-            )}
-
-            <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
-              <h3
-                className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-red decoration-2" : ""}`}
-              >
-                {w.url ? (
-                  <a
-                    href={w.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`transition-colors hover:text-xmas-red ${focusRing}`}
-                  >
-                    {w.name}
-                  </a>
-                ) : (
-                  w.name
-                )}
-              </h3>
-
-              {w.details.length > 0 && (
-                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-caption text-site-muted">
-                  {w.details.map(([k, v]) => (
-                    <div key={k} className="contents">
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+        <div className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
+          {(w.brand || isGot) && (
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-mono text-label uppercase text-site-muted">
+                {w.brand}
+              </span>
+              {isGot && <Bought />}
             </div>
+          )}
 
-            {(w.url || !erin) && (
-              <div
-                className={`grid grid-cols-1 gap-2 ${w.url && !erin ? "sm:grid-cols-2" : ""}`}
-              >
-                {w.url && (
-                  <a
-                    href={w.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-ink/20 text-site-ink hover:border-site-ink/50" : BUTTONS[i % BUTTONS.length]}`}
-                  >
-                    View in store
-                  </a>
-                )}
-                {!erin && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(w.id)}
-                    disabled={!loaded || busy === w.id}
-                    aria-pressed={isGot}
-                    className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-red text-xmas-red hover:bg-xmas-red/5" : "border-site-ink/20 text-site-ink hover:border-xmas-red hover:text-xmas-red"}`}
-                  >
-                    {isGot ? "Undo" : "I bought this"}
-                  </button>
-                )}
-              </div>
+          <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
+            <h3
+              className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-red decoration-2" : ""}`}
+            >
+              {w.url ? (
+                <a
+                  href={w.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`transition-colors hover:text-xmas-red ${focusRing}`}
+                >
+                  {w.name}
+                </a>
+              ) : (
+                w.name
+              )}
+            </h3>
+
+            {w.details.length > 0 && (
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-caption text-site-muted">
+                {w.details.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
           </div>
-        </LaceFrame>
+
+          {(w.url || !erin) && (
+            <div
+              className={`grid grid-cols-1 gap-2 ${w.url && !erin ? "sm:grid-cols-2" : ""}`}
+            >
+              {w.url && (
+                <a
+                  href={w.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-ink/20 text-site-ink hover:border-site-ink/50" : BUTTONS[i % BUTTONS.length]}`}
+                >
+                  View in store
+                </a>
+              )}
+              {!erin && (
+                <button
+                  type="button"
+                  onClick={() => toggle(w.id)}
+                  disabled={!loaded || busy === w.id}
+                  aria-pressed={isGot}
+                  className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-red text-xmas-red hover:bg-xmas-red/5" : "border-site-ink/20 text-site-ink hover:border-xmas-red hover:text-xmas-red"}`}
+                >
+                  {isGot ? "Undo" : "I bought this"}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </li>
     );
   };
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-xmas-night font-sans text-site-ink">
+      <LaceDefs />
+      <PageLace />
       {snow && (
         <Snowfall
           color="#FFF7E8" // xmas-cream
@@ -259,7 +259,6 @@ export default function ChristmasList({
       )}
 
       <main className="relative z-10 mx-auto flex max-w-measure flex-col gap-8 px-gutter pb-16 pt-14 md:pt-20">
-        <LaceDefs />
         <Stars />
         <header className="relative flex flex-col gap-3 text-center">
           <p className="font-mono text-label uppercase text-xmas-gold">
@@ -290,7 +289,7 @@ export default function ChristmasList({
           )}
 
           {(erin || loaded) && (
-            <ul className="flex flex-col gap-6">
+            <ul className="flex flex-col gap-4">
               {shown.filter((w) => !w.idea).map(card)}
             </ul>
           )}
@@ -300,7 +299,7 @@ export default function ChristmasList({
               <h2 className="mt-6 font-mono text-label uppercase text-xmas-gold">
                 A few ideas
               </h2>
-              <ul className="flex flex-col gap-6">
+              <ul className="flex flex-col gap-4">
                 {shown.filter((w) => w.idea).map(card)}
               </ul>
             </>

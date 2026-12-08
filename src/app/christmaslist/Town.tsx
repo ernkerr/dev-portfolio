@@ -333,8 +333,7 @@ function Car({
 }
 
 // Scalloped lace with little holes, like a doily's edge. LaceDefs holds the
-// two patterns once per page; LaceFrame puts a strip on every side of what
-// it wraps, scallops pointing out.
+// patterns once per page.
 export function LaceDefs() {
   return (
     <svg aria-hidden="true" className="absolute h-0 w-0">
@@ -366,117 +365,71 @@ export function LaceDefs() {
   );
 }
 
-function Strip({ side }: { side: "top" | "bottom" | "left" | "right" }) {
-  const place = {
-    top: "inset-x-3 top-0 h-3",
-    bottom: "inset-x-3 bottom-0 h-3 -scale-y-100",
-    left: "inset-y-3 left-0 w-3",
-    right: "inset-y-3 right-0 w-3 -scale-x-100",
-  }[side];
-  const v = side === "left" || side === "right";
+// Lace down the left and right edges of the page, scallops pointing in
+export function PageLace() {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute ${place}`}>
-      <svg className="block h-full w-full">
-        <rect
-          width="100%"
-          height="100%"
-          fill={`url(#xmas-lace-${v ? "v" : "h"})`}
-        />
-      </svg>
-    </div>
-  );
-}
-
-// A round scallop to turn each corner, mirrored to face out
-function Corner({ at }: { at: "tl" | "tr" | "bl" | "br" }) {
-  const place = {
-    tl: "left-0 top-0",
-    tr: "right-0 top-0 -scale-x-100",
-    bl: "bottom-0 left-0 -scale-y-100",
-    br: "bottom-0 right-0 -scale-x-100 -scale-y-100",
-  }[at];
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 12 12"
-      className={`pointer-events-none absolute h-3 w-3 ${place}`}
-    >
-      <path className="fill-xmas-cream" d="M12 12H3.5A8.5 8.5 0 0 1 12 3.5Z" />
-      <circle className="fill-xmas-night" cx="8.2" cy="8.2" r="1.6" />
-    </svg>
-  );
-}
-
-export function LaceFrame({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`relative p-3 ${className}`}>
-      <Strip side="top" />
-      <Strip side="bottom" />
-      <Strip side="left" />
-      <Strip side="right" />
-      <Corner at="tl" />
-      <Corner at="tr" />
-      <Corner at="bl" />
-      <Corner at="br" />
-      {children}
-    </div>
+    <>
+      {["left-0 -scale-x-100", "right-0"].map((place) => (
+        <div
+          key={place}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 z-20 w-3 ${place}`}
+        >
+          <svg className="block h-full w-full">
+            <rect width="100%" height="100%" fill="url(#xmas-lace-v)" />
+          </svg>
+        </div>
+      ))}
+    </>
   );
 }
 
 export default function Town() {
   return (
-    <LaceFrame>
-      <svg
-        viewBox="0 0 400 240"
-        role="img"
-        aria-label="A little town at night: colorful buildings hung with warm lights, trees and two cars in the snow"
-        className="block w-full bg-xmas-night"
-      >
-        {STARS.map(([x, y, r]) => (
-          <circle
-            key={`${x}-${y}`}
-            cx={x}
-            cy={y}
-            r={r}
-            className="fill-xmas-cream"
-          />
-        ))}
-        {SPARKLES.map(([x, y, s]) => (
-          <Sparkle key={`${x}-${y}`} x={x} y={y} s={s} />
-        ))}
-        <defs>
-          <filter id="xmas-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="1.4" />
-          </filter>
-        </defs>
-        {BUILDINGS.map((b, i) => (
-          <House key={b.x} b={b} i={i} />
-        ))}
-        <Strands />
-        <path
+    <svg
+      viewBox="0 0 400 240"
+      role="img"
+      aria-label="A little town at night: colorful buildings hung with warm lights, trees and two cars in the snow"
+      className="block w-full bg-xmas-night"
+    >
+      {STARS.map(([x, y, r]) => (
+        <circle
+          key={`${x}-${y}`}
+          cx={x}
+          cy={y}
+          r={r}
           className="fill-xmas-cream"
-          d={`M0 ${GROUND}Q50 ${GROUND - 5} 100 ${GROUND}T200 ${GROUND}T300 ${GROUND}T400 ${GROUND}V240H0Z`}
         />
-        <Tree x={55} s={0.8} />
-        <Tree x={150} s={0.95} />
-        <Tree x={250} s={0.75} />
-        <Tree x={345} s={0.85} />
-        <path
-          d="M0 230Q100 226 200 230T400 230"
-          fill="none"
-          strokeWidth={0.8}
-          strokeDasharray="6 6"
-          className="stroke-xmas-night/20"
-        />
-        <Car x={110} body="fill-xmas-red" load="tree" />
-        <Car x={300} body="fill-xmas-pink" load="present" flip />
-      </svg>
-    </LaceFrame>
+      ))}
+      {SPARKLES.map(([x, y, s]) => (
+        <Sparkle key={`${x}-${y}`} x={x} y={y} s={s} />
+      ))}
+      <defs>
+        <filter id="xmas-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="1.4" />
+        </filter>
+      </defs>
+      {BUILDINGS.map((b, i) => (
+        <House key={b.x} b={b} i={i} />
+      ))}
+      <Strands />
+      <path
+        className="fill-xmas-cream"
+        d={`M0 ${GROUND}Q50 ${GROUND - 5} 100 ${GROUND}T200 ${GROUND}T300 ${GROUND}T400 ${GROUND}V240H0Z`}
+      />
+      <Tree x={55} s={0.8} />
+      <Tree x={150} s={0.95} />
+      <Tree x={250} s={0.75} />
+      <Tree x={345} s={0.85} />
+      <path
+        d="M0 230Q100 226 200 230T400 230"
+        fill="none"
+        strokeWidth={0.8}
+        strokeDasharray="6 6"
+        className="stroke-xmas-night/20"
+      />
+      <Car x={110} body="fill-xmas-red" load="tree" />
+      <Car x={300} body="fill-xmas-pink" load="present" flip />
+    </svg>
   );
 }

@@ -30,13 +30,6 @@ export const WISHES: Wish[] = [
     url: "https://www.marcellanyc.com/products/parker-top?collection=party-tops",
   },
   {
-    id: "physical-phones-rotary",
-    brand: "Physical Phones",
-    name: "The Rotary",
-    details: [["Color", "Black"]],
-    url: "https://physicalphones.com/products/the-rotary?variant=54262356672815",
-  },
-  {
     id: "etsy-on-air-lamp",
     brand: "Etsy",
     name: "On Air Sign Lamp",

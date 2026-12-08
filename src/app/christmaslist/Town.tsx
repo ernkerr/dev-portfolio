@@ -242,32 +242,82 @@ function Lights() {
   );
 }
 
-// Scalloped lace with little holes, like a doily's edge
-export function Lace({ flip = false }: { flip?: boolean }) {
-  const id = flip ? "xmas-lace-up" : "xmas-lace-down";
+// Scalloped lace with little holes, like a doily's edge. LaceDefs holds the
+// two patterns once per page; LaceFrame puts a strip on every side of what
+// it wraps, scallops pointing out.
+export function LaceDefs() {
   return (
-    <svg
-      aria-hidden="true"
-      className={`block h-3 w-full ${flip ? "rotate-180" : ""}`}
-      preserveAspectRatio="none"
-    >
+    <svg aria-hidden="true" className="absolute h-0 w-0">
       <defs>
-        <pattern id={id} width="14" height="12" patternUnits="userSpaceOnUse">
-          <path className="fill-xmas-cream" d="M0 0H14V5A7 7 0 0 1 0 5Z" />
-          <circle className="fill-xmas-night" cx="7" cy="5" r="1.6" />
-          <circle className="fill-xmas-night" cx="2.5" cy="2" r="0.9" />
-          <circle className="fill-xmas-night" cx="11.5" cy="2" r="0.9" />
+        <pattern
+          id="xmas-lace-h"
+          width="14"
+          height="12"
+          patternUnits="userSpaceOnUse"
+        >
+          <path className="fill-xmas-cream" d="M0 12H14V7A7 7 0 0 0 0 7Z" />
+          <circle className="fill-xmas-night" cx="7" cy="7" r="1.6" />
+          <circle className="fill-xmas-night" cx="2.5" cy="10" r="0.9" />
+          <circle className="fill-xmas-night" cx="11.5" cy="10" r="0.9" />
+        </pattern>
+        <pattern
+          id="xmas-lace-v"
+          width="12"
+          height="14"
+          patternUnits="userSpaceOnUse"
+        >
+          <path className="fill-xmas-cream" d="M12 0V14H7A7 7 0 0 1 7 0Z" />
+          <circle className="fill-xmas-night" cx="7" cy="7" r="1.6" />
+          <circle className="fill-xmas-night" cx="10" cy="2.5" r="0.9" />
+          <circle className="fill-xmas-night" cx="10" cy="11.5" r="0.9" />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
+  );
+}
+
+function Strip({ side }: { side: "top" | "bottom" | "left" | "right" }) {
+  const place = {
+    top: "inset-x-0 top-0 h-3",
+    bottom: "inset-x-0 bottom-0 h-3 rotate-180",
+    left: "inset-y-3 left-0 w-3",
+    right: "inset-y-3 right-0 w-3 rotate-180",
+  }[side];
+  const v = side === "left" || side === "right";
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute ${place}`}>
+      <svg className="block h-full w-full">
+        <rect
+          width="100%"
+          height="100%"
+          fill={`url(#xmas-lace-${v ? "v" : "h"})`}
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function LaceFrame({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`relative p-3 ${className}`}>
+      <Strip side="top" />
+      <Strip side="bottom" />
+      <Strip side="left" />
+      <Strip side="right" />
+      {children}
+    </div>
   );
 }
 
 export default function Town() {
   return (
-    <div>
-      <Lace />
+    <LaceFrame>
       <svg
         viewBox="0 0 400 240"
         role="img"
@@ -308,7 +358,6 @@ export default function Town() {
         <Car x={110} body="fill-xmas-red" load="tree" />
         <Car x={300} body="fill-xmas-pink" load="present" flip />
       </svg>
-      <Lace flip />
-    </div>
+    </LaceFrame>
   );
 }

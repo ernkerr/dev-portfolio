@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Snowfall from "react-snowfall";
 import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
-import Town from "./Town";
+import Town, { LaceDefs, LaceFrame } from "./Town";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
 // doubles up: it leaves the list for everyone else, and only its buyer
@@ -159,76 +159,88 @@ export default function ChristmasList({
     ? wishes
     : wishes.filter((w) => !got.has(w.id) || mine.has(w.id));
 
-  const card = (w: Wish) => {
+  // View in store takes the town's colors in turn, down the list
+  const BUTTONS = [
+    "bg-xmas-red text-xmas-cream hover:bg-xmas-red/90",
+    "bg-xmas-pink text-site-ink hover:bg-xmas-pink/90",
+    "bg-xmas-orange text-site-ink hover:bg-xmas-orange/90",
+    "bg-xmas-gold text-site-ink hover:bg-xmas-gold/90",
+  ];
+
+  const card = (w: Wish, i: number) => {
     const isGot = !erin && mine.has(w.id);
     return (
-      <li key={w.id} className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
-        {(w.brand || isGot) && (
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-mono text-label uppercase text-site-muted">
-              {w.brand}
-            </span>
-            {isGot && <Bought />}
+      <li key={w.id}>
+        <LaceFrame>
+          <div className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
+            {(w.brand || isGot) && (
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-mono text-label uppercase text-site-muted">
+                  {w.brand}
+                </span>
+                {isGot && <Bought />}
+              </div>
+            )}
+
+            <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
+              <h3
+                className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-red decoration-2" : ""}`}
+              >
+                {w.url ? (
+                  <a
+                    href={w.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-colors hover:text-xmas-red ${focusRing}`}
+                  >
+                    {w.name}
+                  </a>
+                ) : (
+                  w.name
+                )}
+              </h3>
+
+              {w.details.length > 0 && (
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-caption text-site-muted">
+                  {w.details.map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+
+            {(w.url || !erin) && (
+              <div
+                className={`grid grid-cols-1 gap-2 ${w.url && !erin ? "sm:grid-cols-2" : ""}`}
+              >
+                {w.url && (
+                  <a
+                    href={w.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-ink/20 text-site-ink hover:border-site-ink/50" : BUTTONS[i % BUTTONS.length]}`}
+                  >
+                    View in store
+                  </a>
+                )}
+                {!erin && (
+                  <button
+                    type="button"
+                    onClick={() => toggle(w.id)}
+                    disabled={!loaded || busy === w.id}
+                    aria-pressed={isGot}
+                    className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-red text-xmas-red hover:bg-xmas-red/5" : "border-site-ink/20 text-site-ink hover:border-xmas-red hover:text-xmas-red"}`}
+                  >
+                    {isGot ? "Undo" : "I bought this"}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
-
-        <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
-          <h3
-            className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-red decoration-2" : ""}`}
-          >
-            {w.url ? (
-              <a
-                href={w.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`transition-colors hover:text-xmas-red ${focusRing}`}
-              >
-                {w.name}
-              </a>
-            ) : (
-              w.name
-            )}
-          </h3>
-
-          {w.details.length > 0 && (
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-caption text-site-muted">
-              {w.details.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-
-        {(w.url || !erin) && (
-          <div
-            className={`grid grid-cols-1 gap-2 ${w.url && !erin ? "sm:grid-cols-2" : ""}`}
-          >
-            {w.url && (
-              <a
-                href={w.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-ink/20 text-site-ink hover:border-site-ink/50" : "bg-xmas-red text-xmas-cream hover:bg-xmas-red/90"}`}
-              >
-                View in store
-              </a>
-            )}
-            {!erin && (
-              <button
-                type="button"
-                onClick={() => toggle(w.id)}
-                disabled={!loaded || busy === w.id}
-                aria-pressed={isGot}
-                className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-red text-xmas-red hover:bg-xmas-red/5" : "border-site-ink/20 text-site-ink hover:border-xmas-red hover:text-xmas-red"}`}
-              >
-                {isGot ? "Undo" : "I bought this"}
-              </button>
-            )}
-          </div>
-        )}
+        </LaceFrame>
       </li>
     );
   };
@@ -247,6 +259,7 @@ export default function ChristmasList({
       )}
 
       <main className="relative z-10 mx-auto flex max-w-measure flex-col gap-8 px-gutter pb-16 pt-14 md:pt-20">
+        <LaceDefs />
         <Stars />
         <header className="relative flex flex-col gap-3 text-center">
           <p className="font-mono text-label uppercase text-xmas-gold">
@@ -277,7 +290,7 @@ export default function ChristmasList({
           )}
 
           {(erin || loaded) && (
-            <ul className="flex flex-col gap-4">
+            <ul className="flex flex-col gap-6">
               {shown.filter((w) => !w.idea).map(card)}
             </ul>
           )}
@@ -287,7 +300,7 @@ export default function ChristmasList({
               <h2 className="mt-6 font-mono text-label uppercase text-xmas-gold">
                 A few ideas
               </h2>
-              <ul className="flex flex-col gap-4">
+              <ul className="flex flex-col gap-6">
                 {shown.filter((w) => w.idea).map(card)}
               </ul>
             </>

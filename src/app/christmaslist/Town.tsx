@@ -368,10 +368,10 @@ export function LaceDefs() {
 
 function Strip({ side }: { side: "top" | "bottom" | "left" | "right" }) {
   const place = {
-    top: "inset-x-0 top-0 h-3",
-    bottom: "inset-x-0 bottom-0 h-3 rotate-180",
+    top: "inset-x-3 top-0 h-3",
+    bottom: "inset-x-3 bottom-0 h-3 -scale-y-100",
     left: "inset-y-3 left-0 w-3",
-    right: "inset-y-3 right-0 w-3 rotate-180",
+    right: "inset-y-3 right-0 w-3 -scale-x-100",
   }[side];
   const v = side === "left" || side === "right";
   return (
@@ -384,6 +384,26 @@ function Strip({ side }: { side: "top" | "bottom" | "left" | "right" }) {
         />
       </svg>
     </div>
+  );
+}
+
+// A round scallop to turn each corner, mirrored to face out
+function Corner({ at }: { at: "tl" | "tr" | "bl" | "br" }) {
+  const place = {
+    tl: "left-0 top-0",
+    tr: "right-0 top-0 -scale-x-100",
+    bl: "bottom-0 left-0 -scale-y-100",
+    br: "bottom-0 right-0 -scale-x-100 -scale-y-100",
+  }[at];
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      className={`pointer-events-none absolute h-3 w-3 ${place}`}
+    >
+      <path className="fill-xmas-cream" d="M12 12H3.5A8.5 8.5 0 0 1 12 3.5Z" />
+      <circle className="fill-xmas-night" cx="8.2" cy="8.2" r="1.6" />
+    </svg>
   );
 }
 
@@ -400,6 +420,10 @@ export function LaceFrame({
       <Strip side="bottom" />
       <Strip side="left" />
       <Strip side="right" />
+      <Corner at="tl" />
+      <Corner at="tr" />
+      <Corner at="bl" />
+      <Corner at="br" />
       {children}
     </div>
   );

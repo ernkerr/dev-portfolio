@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Snowfall from "react-snowfall";
 import { focusRing } from "@/components/site/links";
 import type { Wish } from "./items";
+import Town from "./Town";
 
 // The page at /christmaslist. Anyone can mark a gift bought, so nobody
 // doubles up: it leaves the list for everyone else, and only its buyer
@@ -32,35 +33,43 @@ function buyerToken() {
   }
 }
 
-// A little bow over the title
-function Bow() {
+// Little stars scattered down the page, around the cards
+const PAGE_STARS = [
+  { top: "18%", left: "3%", c: "fill-xmas-red", s: "h-4 w-4" },
+  { top: "27%", left: "93%", c: "fill-xmas-gold", s: "h-5 w-5" },
+  { top: "41%", left: "1%", c: "fill-xmas-green", s: "h-3 w-3" },
+  { top: "53%", left: "95%", c: "fill-xmas-red", s: "h-3 w-3" },
+  { top: "66%", left: "2%", c: "fill-xmas-gold", s: "h-4 w-4" },
+  { top: "78%", left: "94%", c: "fill-xmas-green", s: "h-4 w-4" },
+  { top: "90%", left: "4%", c: "fill-xmas-pink", s: "h-3 w-3" },
+];
+
+function Stars() {
   return (
-    <svg viewBox="0 0 40 24" className="h-6 w-10" aria-hidden="true">
-      <path
-        d="M20 12C15 4 5 2 4 8s9 7 16 4zm0 0c5-8 15-10 16-4s-9 7-16 4z"
-        fill="none"
-        className="stroke-xmas-berry"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M18 13l-5 9m9-9l5 9"
-        fill="none"
-        className="stroke-xmas-berry"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <circle cx="20" cy="12" r="2.25" className="fill-xmas-berry" />
-    </svg>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {PAGE_STARS.map((p) => (
+        <svg
+          key={p.top}
+          viewBox="0 0 24 24"
+          className={`absolute ${p.s}`}
+          style={{ top: p.top, left: p.left }}
+        >
+          <path
+            className={p.c}
+            d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 20.9l1.6-7L2 9.2l7.1-.6Z"
+          />
+        </svg>
+      ))}
+    </div>
   );
 }
 
 function Bought() {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-label uppercase text-xmas-berry">
+    <span className="inline-flex items-center gap-1.5 font-mono text-label uppercase text-xmas-red">
       <span
         aria-hidden="true"
-        className="h-1.5 w-1.5 rounded-full bg-xmas-berry"
+        className="h-1.5 w-1.5 rounded-full bg-xmas-red"
       />
       You got this
     </span>
@@ -153,10 +162,7 @@ export default function ChristmasList({
   const card = (w: Wish) => {
     const isGot = !erin && mine.has(w.id);
     return (
-      <li
-        key={w.id}
-        className="flex flex-col gap-5 border border-site-line bg-site-paper p-5 transition-colors hover:border-site-muted/50 motion-reduce:transition-none sm:p-6"
-      >
+      <li key={w.id} className="flex flex-col gap-5 bg-xmas-cream p-5 sm:p-6">
         {(w.brand || isGot) && (
           <div className="flex items-center justify-between gap-4">
             <span className="font-mono text-label uppercase text-site-muted">
@@ -168,14 +174,14 @@ export default function ChristmasList({
 
         <div className={`flex flex-col gap-2 ${isGot ? "opacity-50" : ""}`}>
           <h3
-            className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-berry decoration-2" : ""}`}
+            className={`font-serif text-subhead leading-snug ${isGot ? "line-through decoration-xmas-red decoration-2" : ""}`}
           >
             {w.url ? (
               <a
                 href={w.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`transition-colors hover:text-xmas-berry ${focusRing}`}
+                className={`transition-colors hover:text-xmas-red ${focusRing}`}
               >
                 {w.name}
               </a>
@@ -205,7 +211,7 @@ export default function ChristmasList({
                 href={w.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-line text-site-ink hover:border-site-muted" : "bg-site-ink text-site-paper hover:bg-site-ink/85"}`}
+                className={`flex h-11 items-center justify-center text-body-sm font-medium transition-colors ${focusRing} ${isGot ? "border border-site-ink/20 text-site-ink hover:border-site-ink/50" : "bg-xmas-red text-xmas-cream hover:bg-xmas-red/90"}`}
               >
                 View in store
               </a>
@@ -216,7 +222,7 @@ export default function ChristmasList({
                 onClick={() => toggle(w.id)}
                 disabled={!loaded || busy === w.id}
                 aria-pressed={isGot}
-                className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-berry text-xmas-berry hover:bg-xmas-berry/5" : "border-site-line text-site-ink hover:border-xmas-berry hover:text-xmas-berry"}`}
+                className={`flex h-11 items-center justify-center border text-body-sm font-medium transition-colors disabled:cursor-progress disabled:opacity-60 ${focusRing} ${isGot ? "border-xmas-red text-xmas-red hover:bg-xmas-red/5" : "border-site-ink/20 text-site-ink hover:border-xmas-red hover:text-xmas-red"}`}
               >
                 {isGot ? "Undo" : "I bought this"}
               </button>
@@ -228,11 +234,11 @@ export default function ChristmasList({
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-xmas-snow font-sans text-site-ink">
+    <div className="relative min-h-screen overflow-x-hidden bg-xmas-night font-sans text-site-ink">
       {snow && (
         <Snowfall
-          color="#D3DCE5" // xmas-flake
-          snowflakeCount={28}
+          color="#FFF7E8" // xmas-cream
+          snowflakeCount={40}
           radius={[1, 2.5]}
           speed={[0.4, 1.2]}
           wind={[-0.3, 0.6]}
@@ -241,28 +247,30 @@ export default function ChristmasList({
       )}
 
       <main className="relative z-10 mx-auto flex max-w-measure flex-col gap-8 px-gutter pb-16 pt-14 md:pt-20">
-        <header className="flex flex-col gap-3">
-          <Bow />
-          <p className="font-mono text-label uppercase text-site-muted">
+        <Stars />
+        <header className="relative flex flex-col gap-3 text-center">
+          <p className="font-mono text-label uppercase text-xmas-gold">
             Christmas 2026
           </p>
-          <h1 className="text-balance font-serif text-display-sm md:text-display">
+          <h1 className="text-balance font-serif text-display-sm text-xmas-cream md:text-display">
             Erin&apos;s wish list
           </h1>
-          <p className="text-lead-sm text-site-ink/80 md:text-lead">
+          <p className="text-lead-sm text-xmas-cream/80 md:text-lead">
             No pressure. Anything close is perfect, and so is going off script.
           </p>
         </header>
 
-        <div className="flex flex-col gap-4">
+        <Town />
+
+        <div className="relative flex flex-col gap-4">
           {problem && (
-            <p role="alert" className="text-body-sm text-xmas-berry">
+            <p role="alert" className="text-body-sm text-xmas-window">
               {problem}
             </p>
           )}
 
           {!erin && loaded && shown.length === 0 && (
-            <p className="border border-site-line bg-site-paper px-5 py-6 text-center text-body text-site-ink/80">
+            <p className="bg-xmas-cream px-5 py-6 text-center text-body text-site-ink/80">
               Everything&apos;s taken care of. Going off script is always
               welcome.
             </p>
@@ -276,7 +284,7 @@ export default function ChristmasList({
 
           {(erin || loaded) && shown.some((w) => w.idea) && (
             <>
-              <h2 className="mt-6 font-mono text-label uppercase text-site-muted">
+              <h2 className="mt-6 font-mono text-label uppercase text-xmas-gold">
                 A few ideas
               </h2>
               <ul className="flex flex-col gap-4">

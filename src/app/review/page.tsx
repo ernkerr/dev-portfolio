@@ -18,6 +18,7 @@ const PAGES = [
   { href: "/about/review", name: "Photos left on my camera" },
   { href: "/erinllm/review", name: "What people asked erinLLM" },
   { href: "/fun/aquarium/review", name: "Fish in my aquarium" },
+  { href: "/christmaslist/add", name: "Add to my Christmas list" },
 ];
 
 export default async function ReviewPage({

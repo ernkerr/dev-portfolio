@@ -1,7 +1,7 @@
 import { del, list, put } from "@vercel/blob";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { WISH_IDS } from "@/app/christmaslist/items";
+import { wishIds } from "@/app/christmaslist/wishes";
 import {
   bump,
   countOf,
@@ -45,18 +45,19 @@ const buyerOf = (request: Request) => {
 };
 
 async function bought(): Promise<Bought[]> {
+  const ids = await wishIds();
   if (inBlob()) {
     const page = await list({ prefix: PREFIX, limit: 1000 });
     return page.blobs.flatMap((b) => {
       const m = NAME.exec(b.pathname.slice(PREFIX.length));
-      return m && WISH_IDS.has(m[1]) ? [{ id: m[1], buyer: m[2], url: b.url }] : [];
+      return m && ids.has(m[1]) ? [{ id: m[1], buyer: m[2], url: b.url }] : [];
     });
   }
   if (inFolder()) {
     const text = await readFile(FILE, "utf8").catch(() => "{}");
     const map = JSON.parse(text) as Record<string, string>;
     return Object.entries(map)
-      .filter(([id]) => WISH_IDS.has(id))
+      .filter(([id]) => ids.has(id))
       .map(([id, buyer]) => ({ id, buyer }));
   }
   return [];
@@ -87,7 +88,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const id = typeof body?.id === "string" ? body.id : "";
-  if (!WISH_IDS.has(id) || typeof body?.got !== "boolean")
+  if (!(await wishIds()).has(id) || typeof body?.got !== "boolean")
     return json({ error: "That isn't on the list." }, 400);
   const buyer = buyerOf(request);
   if (!buyer) return json({ error: "Reload the page and try again." }, 400);
@@ -120,7 +121,10 @@ export async function POST(request: Request) {
       if (!mine.length)
         return json({ error: "Only whoever bought it can undo that." }, 403);
       if (inBlob()) await del(mine.map((b) => b.url!));
-      else await saveFolder(all.filter((b) => !(b.id === id && b.buyer === buyer)));
+      else
+        await saveFolder(
+          all.filter((b) => !(b.id === id && b.buyer === buyer)),
+        );
     }
     return answer(await bought(), buyer);
   } catch {

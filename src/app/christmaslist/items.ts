@@ -100,5 +100,3 @@ WISHES.push(
     details: [],
   },
 );
-
-export const WISH_IDS = new Set(WISHES.map((w) => w.id));

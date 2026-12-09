@@ -51,12 +51,11 @@ export const WISHES: Wish[] = [
     url: "https://a.co/d/08KbaP9o",
   },
   {
-    // slam.co's home page; swap in the desk mat's own page once there's a link
     id: "slam-desk-mat",
     brand: "Slam",
-    name: "Desk mat",
+    name: "The Blueprint desk mat",
     details: [],
-    url: "https://slam.co/",
+    url: "https://slam.co/products/the-blueprint",
   },
   {
     id: "nuudii-tee-light",

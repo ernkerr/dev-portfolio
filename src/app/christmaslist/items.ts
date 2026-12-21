@@ -51,6 +51,13 @@ export const WISHES: Wish[] = [
     url: "https://a.co/d/08KbaP9o",
   },
   {
+    id: "slam-desk-mat",
+    brand: "Slam",
+    name: "The Blueprint desk mat",
+    details: [],
+    url: "https://slam.co/products/the-blueprint",
+  },
+  {
     id: "nuudii-tee-light",
     brand: "Nuudii",
     name: "Tee System Light",
@@ -93,5 +100,3 @@ WISHES.push(
     details: [],
   },
 );
-
-export const WISH_IDS = new Set(WISHES.map((w) => w.id));

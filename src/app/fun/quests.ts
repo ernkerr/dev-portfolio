@@ -347,6 +347,14 @@ const ALL: QuestGroup[] = [
         art: { src: "/images/fun/savory-memories.png" },
       },
       {
+        name: "Chopped Chef Map",
+        what: "A map of the restaurants where Chopped contestants cook now",
+        year: "2026",
+        status: "live",
+        href: "https://chopped-chef-map.vercel.app",
+        art: { src: "/images/fun/chopped-chef-map.jpg" },
+      },
+      {
         name: "Tea Cupboard",
         what: "An inventory for my tea collection",
         year: "2025",

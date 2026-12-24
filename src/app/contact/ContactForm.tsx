@@ -1,5 +1,6 @@
 "use client";
 
+import { trackLead } from "@/components/site/trackLeads";
 import { useState } from "react";
 import { EMAIL, focusRing } from "@/components/site/links";
 import { inlineLink, label } from "@/components/site/prose";
@@ -44,6 +45,7 @@ export default function ContactForm() {
     if (res?.ok && result?.success) {
       form.reset();
       setStatus("sent");
+      trackLead("contact_submit");
     } else {
       setStatus("failed");
     }

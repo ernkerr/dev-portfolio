@@ -352,7 +352,12 @@ const ALL: QuestGroup[] = [
         year: "2026",
         status: "live",
         href: "https://chopped-chef-map.vercel.app",
-        art: { src: "/images/fun/chopped-chef-map.jpg" },
+        art: {
+          src: "/images/fun/chopped-chef-map.png",
+          bg: "#1D3B2E",
+          width: 0.86,
+          ratio: 744 / 282,
+        },
       },
       {
         name: "Tea Cupboard",

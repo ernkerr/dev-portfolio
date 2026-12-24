@@ -28,7 +28,7 @@ Audience split with cybergoose.org: this site targets **early-stage developers**
 | /fun/aquarium | draw a fish aquarium | | toy | live | |
 | /agents | erin kerr agents | | hub | live | No title or description of its own |
 | /blog | erin kerr blog | | hub | live | Description is generic ("Thoughts, tutorials, and insights...") |
-| /blog/beyond-the-screen-learn-to-code-by-doing-not-just-watching-project-based-alternatives--d654bc8b | learn to code by doing projects | project-based learning to code | info | live | Arrived through the Blogger webhook; generated tone, uses "unlock" and an em dash, which the voice rules ban. Rewrite or retire before building on it |
+| /blog/beyond-the-screen-learn-to-code-by-doing-not-just-watching-project-based-alternatives--d654bc8b | learn to code by doing projects | project-based learning to code, coding project ideas for beginners | info | live | Rewritten 2026-12-24 in Erin's voice around her shipped projects (Gin's first version and paywall fix, Hearts in 2 days, ASCII Cam, Fred). Not checked against live results yet |
 
 ## Ideas, not yet checked (early-stage developers)
 

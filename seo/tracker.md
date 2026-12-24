@@ -21,7 +21,7 @@ This run had no Search Console or GA4 API access and no network access to the li
 | Structured data | Person + WebSite JSON-LD on every page | src/app/layout.tsx |
 | llms.txt | Generated route, lists case studies, pages, resumes and erinLLM's "In my own words" | src/app/llms.txt/route.ts |
 | Blog | 1 post (2026-02-02), arrived through the Blogger webhook, generated tone | src/data/blogs/ |
-| GA4 | Installed (G-3PHYR9V46Y), pageviews only, no key events | src/app/layout.tsx |
+| GA4 | Installed (G-3PHYR9V46Y). Before 2026-12-24 it recorded pageviews plus erinllm_open and erinllm_ask, with no key events | src/app/layout.tsx, src/components/site/erinllm/track.ts |
 | Bing Webmaster | Unknown | |
 | noindex | /design-system and /christmaslist/add. /christmaslist itself is indexable | page metadata |
 
@@ -31,6 +31,9 @@ Every shipped change gets a row the day it ships. "Before" is the newest snapsho
 
 | Shipped | Change | Page | Target query | Before | 2w | 4w | 8w | Verdict |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-24 | Sitemap: added the 11 missing indexable pages (project pages, /projects, /fun/aquarium, /about/ideation, /contact), 15 → 26 URLs | sitewide | | No snapshot (Google not connected) | | | | |
+| 2026-12-24 | Own title and description on /gitRacer, /asciiCam, /agents, /projects | those 4 | git racer, ascii webcam | No snapshot | | | | |
+| 2026-12-24 | GA4 events contact_click (mailto links), resume_download (/resume/ PDFs), contact_submit (contact form sent). Mark them as key events in GA4 Admin | sitewide | | 0 recorded | | | | |
 
 ## Weekly checks
 

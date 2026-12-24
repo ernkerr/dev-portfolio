@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getAllBlogPosts } from "@/data/blogs";
 import { CASE_STUDIES } from "@/data/caseStudies";
+import { allProjects } from "@/data/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://erinkerr.me";
@@ -19,9 +20,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
+  // Project pages (Git Racer, ASCII Cam, AutoClicker...) that aren't
+  // already listed as case studies.
+  const caseStudySlugs = new Set(CASE_STUDIES.map(({ slug }) => slug));
+  const projects = allProjects
+    .filter(({ slug }) => !caseStudySlugs.has(slug))
+    .map(({ slug }) => ({
+      url: `${baseUrl}/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    }));
+
   const staticPages = [
     { url: baseUrl, changeFrequency: "monthly" as const, priority: 1.0 },
     ...caseStudies,
+    ...projects,
+    {
+      url: `${baseUrl}/projects`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
     {
       url: `${baseUrl}/about`,
       changeFrequency: "monthly" as const,
@@ -31,6 +49,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/fun`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/fun/aquarium`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/about/ideation`,
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
     },
     {
       url: `${baseUrl}/agents`,

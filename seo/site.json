@@ -10,7 +10,8 @@
     "propertyId": null,
     "measurementId": "G-3PHYR9V46Y",
     "keyEvents": [],
-    "keyEventsNote": "Pageviews only (gtag in src/app/layout.tsx). Nothing records a result. Candidates for a first key event: Get in touch clicks, resume PDF downloads, erinLLM questions asked."
+    "events": ["erinllm_open", "erinllm_ask", "contact_click", "resume_download", "contact_submit"],
+    "keyEventsNote": "Events are sent from src/components/site/trackLeads.ts and src/components/site/erinllm/track.ts. None is marked as a key event in GA4 yet: mark contact_click, resume_download and contact_submit in GA4 Admin > Events, then list them in keyEvents."
   },
   "bing": {
     "verified": false,

@@ -44,7 +44,7 @@ Every fact here is on the site today. Open the file before using a detail that i
 - Pay, rates, salary or availability details beyond what erinLLM's rules allow (`src/lib/erinllm/`). Never put numbers about money on a page.
 - Where Erin lives. No location in public copy.
 - Download counts, ratings, revenue or user numbers for any app unless the case study states them.
-- That the one existing blog post reflects Erin's voice: it arrived through the Blogger webhook (`pages/api/blog-webhook.ts`) and reads like generated copy.
+- Anything in the blog post beyond what the case studies say. It was rewritten on 2026-12-24 from case-study facts only; keep it that way.
 
 ## What's different about it
 Most "how I built my first app" content is either a tutorial with no shipped product behind it or a portfolio with no write-up. Here every project is real and openable (App Store links, live web apps, GitHub repos), and each case study shows the design decisions and the engineering side by side, including what went wrong (the 1-star review that moved Gin's paywall). Pages should lean on those receipts.

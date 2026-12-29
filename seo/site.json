@@ -1,0 +1,29 @@
+{
+  "domain": "https://erinkerr.me",
+  "domainNote": "Every URL in the code (metadataBase, JSON-LD, sitemap, robots.txt, llms.txt) uses https://erinkerr.me. www vs apex redirects were not checked: the 2026-12-24 run had no network access to the live site.",
+  "searchConsole": {
+    "property": "sc-domain:erinkerr.me",
+    "connected": false,
+    "note": "Not checked: no API access in the 2026-12-24 run. The property may be a URL-prefix one (https://erinkerr.me/) instead."
+  },
+  "ga4": {
+    "propertyId": null,
+    "measurementId": "G-3PHYR9V46Y",
+    "keyEvents": [],
+    "keyEventsNote": "Pageviews only (gtag in src/app/layout.tsx). Nothing records a result. Candidates for a first key event: Get in touch clicks, resume PDF downloads, erinLLM questions asked."
+  },
+  "bing": {
+    "verified": false,
+    "indexNowKey": null
+  },
+  "voice": "seo/voice.md",
+  "publish": {
+    "stack": "Next.js 15.1 App Router (React 19, Tailwind 3, TypeScript), deployed on Vercel. One package at the repo root, npm. Note: the top-level pages/ folder (pages/api/*) means src/middleware.ts never runs.",
+    "newPage": "Blog post: add src/data/blogs/<slug>.json matching src/types/blog.ts (title, slug, html, excerpt, metaDescription, keywords, intent, articleType, publishedAt, receivedAt). src/data/blogs/index.ts reads every .json at build; src/app/blog/[slug]/page.tsx prerenders it (generateStaticParams) and sets title, description, self canonical and OG from the JSON; the sitemap picks it up automatically. Posts also arrive through the Blogger webhook (pages/api/blog-webhook.ts), which commits the JSON to the repo. Other pages: add src/app/<route>/page.tsx. If it's a client component ('use client'), put metadata in a sibling layout.tsx. Every page must set title, description and alternates.canonical itself: the root layout deliberately sets no canonical. Then add the URL to src/app/sitemap.ts (only case studies and blog posts are added automatically) and, if it matters, to the Pages list in src/app/llms.txt/route.ts.",
+    "metadata": "Site defaults in src/app/layout.tsx (metadataBase, title template '%s | Erin Kerr', description, openGraph, twitter, Person + WebSite JSON-LD). Per page: export const metadata in page.tsx, or in layout.tsx for client pages. /gitRacer, /asciiCam, /agents and /projects set only a canonical, so they fall back to the site title and description.",
+    "sitemap": "src/app/sitemap.ts, generated at build. Static pages are a hand-written list plus CASE_STUDIES from src/data/caseStudies.ts, all with lastModified = build time; blog posts use publishedAt. public/robots.txt points at https://erinkerr.me/sitemap.xml.",
+    "llmsTxt": "src/app/llms.txt/route.ts (force-static). Case studies come from CASE_STUDIES; the Pages list is hand-written; the end is erinLLM's IN_MY_WORDS.",
+    "build": "npm ci, then npm run build (next build).",
+    "deploy": "Vercel. vercel.json only defines a cron (/api/cron/gin-months). Pushing to main is assumed to deploy production (not checked in Vercel's settings)."
+  }
+}
